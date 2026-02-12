@@ -70,4 +70,49 @@ plt.show()
 ####### B 작업자 작업 수행 #######
 
 ''' 코드 작성 바랍니다 '''
+from xgboost import XGBClassifier
+from sklearn.metrics import accuracy_score
+from sklearn.preprocessing import LabelEncoder
 
+xgb_label_encoder = LabelEncoder()
+# y_train_enc = xgb_label_encoder.fit_transform(y_train)
+# y_test_enc  = xgb_label_encoder.transform(y_test)
+
+xgb_model = XGBClassifier(
+    random_state=42,
+)
+
+xgb_param_grid = {
+    "max_depth": [3, 5, 7, 9, 15],
+    "learning_rate": [0.1, 0.01, 0.001],
+    "n_estimators": [50, 100, 200, 300],
+}
+
+xgb_grid = GridSearchCV(
+    estimator=xgb_model,
+    param_grid=xgb_param_grid,
+    cv=5,
+    scoring='accuracy'
+)
+
+xgb_grid.fit(X_train, y_train) # y_train_enc
+
+print("Best Parameters :", xgb_grid.best_params_)
+print("Best accuracy :", xgb_grid.best_score_)
+
+xgb_best_model = xgb_grid.best_estimator_
+
+xgb_pred = xgb_best_model.predict(X_test) # xgb_pred_enc
+
+xgb_accuracy = accuracy_score(y_test, xgb_pred) # y_test_enc, xgb_pred_enc
+
+
+xgb_importances = xgb_best_model.feature_importances_
+
+plt.figure(figsize=(20,12))
+plt.bar(range(len(xgb_importances)), xgb_importances, width=0.3)
+plt.xlabel('Feature')
+plt.ylabel('importance')
+plt.title('Feature Importance')
+plt.xticks(range(len(xgb_importances)), X_train.columns, rotation=45) # X.columns --> X_train.columns
+plt.show()

@@ -17,13 +17,55 @@ wine = load_wine()
 # X, y 데이터를 test size는 0.2, random_state 값은 42로 하여 train 데이터와 test 데이터로 분할합니다.
 
 ''' 코드 작성 바랍니다 '''
+df = pd.DataFrame(data=wine.data, columns= wine.feature_names)
+df['target'] = wine.target
+
+X = df.drop('target', axis=1)
+y = df['target']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,
+    random_state=42
+)
 
 
 ####### A 작업자 작업 수행 #######
 
 ''' 코드 작성 바랍니다 '''
 
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
 
+dt_param_grid = {
+    "criterion": ['gini', 'entropy'],
+    "max_depth": [2, 5],
+    "min_samples_split": [2, 10],
+    "min_samples_leaf": [1, 2, 4]
+}
+
+dt_model = DecisionTreeClassifier(random_state=42)
+
+dt_grid = GridSearchCV(dt_model, dt_param_grid, cv=5, scoring='accuracy')
+dt_grid.fit(X_train, y_train)
+
+dt_best_model = dt_grid.best_estimator_
+
+dt_pred = dt_best_model.predict(X_test)
+dt_accuracy = accuracy_score(y_test, dt_pred)
+
+print("Best Hyper-Parameters :", dt_grid.best_params_)
+print("Bset Score :", dt_grid.best_score_)
+
+dt_importances = dt_best_model.feature_importances_
+
+plt.figure(figsize=(20,6))
+plt.bar(range(len(dt_importances)), dt_importances, width=0.3)
+plt.xlabel('Feature')
+plt.ylabel('importance')
+plt.title('Feature Importance')
+plt.xticks(range(len(dt_importances)), X.columns, rotation=45)
+plt.show()
 
 ####### B 작업자 작업 수행 #######
 
